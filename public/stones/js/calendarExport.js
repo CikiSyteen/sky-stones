@@ -1,106 +1,171 @@
-// 图片导出：直接截取页面里那套 PC 样式日历（#screenshotTarget），
-// 保证导出图与网页 PC 视图完全一致（同 DOM、同样式、同格子间距与文字样式）。
+/**
+ * 图片导出模块
+ *
+ * 与具体业务解耦，任何项目都可以这样用：
+ *   const { dataUrl } = await CalendarExport.capture(document.getElementById('myNode'), {
+ *     width: 800, scale: 2, backgroundColor: '#fff',
+ *   });
+ * 只依赖一个同源的截图库（默认 ./vendor/modern-screenshot.js），
+ * 该库由项目构建时打包，见 scripts/build.mjs。
+ */
 window.CalendarExport = {
+  config: (typeof EXPORT_CONFIG !== 'undefined' ? EXPORT_CONFIG : {}),
   libPromise: null,
+  libResolvedPath: null,
 
-  loadLib() {
+  /** 合并默认配置 / 全局配置 / 单次覆盖 */
+  resolveConfig(overrides) {
+    const base = {
+      targetId: 'screenshotTarget',
+      width: 800,
+      scale: 2,
+      backgroundColor: '#FAFAFA',
+      vendorPath: './vendor/modern-screenshot.js',
+      fileName: null,
+    };
+    return Object.assign({}, base, this.config || {}, overrides || {});
+  },
+
+  /** 懒加载截图库，同一路径只加载一次 */
+  loadLib(vendorPath) {
+    const src = vendorPath || './vendor/modern-screenshot.js';
     if (window.ModernScreenshot) return Promise.resolve(window.ModernScreenshot);
-    if (!this.libPromise) {
-      this.libPromise = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = './vendor/modern-screenshot.js';
-        script.async = true;
-        script.onload = () => (window.ModernScreenshot ? resolve(window.ModernScreenshot) : reject(new Error('截图库未正确加载')));
-        script.onerror = () => reject(new Error('截图库加载失败'));
-        document.head.appendChild(script);
-      });
-    }
+    if (this.libPromise && this.libResolvedPath === src) return this.libPromise;
+
+    this.libResolvedPath = src;
+    this.libPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.onload = () => (window.ModernScreenshot
+        ? resolve(window.ModernScreenshot)
+        : reject(new Error('截图库未正确加载')));
+      script.onerror = () => reject(new Error('截图库加载失败: ' + src));
+      document.head.appendChild(script);
+    });
     return this.libPromise;
   },
 
   /**
-   * 临时显示离屏日历供截图。
-   * 必须留在文档原点 (0,0)：截图库按视口坐标裁剪，放到 -10000px 会截出空白。
-   * z-index:-1 让它被 body 背景盖住，用户看不到闪烁。
+   * 把元素临时显示在文档原点供截图。
+   * 必须留在 (0,0)：截图库按视口坐标裁剪，放到视口外会截出空白。
+   * 外层容器是零高度 + overflow:hidden，所以用户看不到它。
    */
-  showOffscreen(target) {
+  showOffscreen(target, cfg) {
     target.style.cssText = [
       'display:block',
       'position:absolute',
       'top:0',
       'left:0',
-      'width:800px',
-      'max-width:800px',
+      'width:' + cfg.width + 'px',
+      'max-width:' + cfg.width + 'px',
       'margin:0',
       'padding:0',
       'z-index:-1',
-      'background:#FAFAFA',
+      'background:' + cfg.backgroundColor,
     ].join(';');
   },
+
+  /**
+   * 通用截图：传入任意元素，返回 { dataUrl, width, height, scale }
+   */
+  async capture(target, overrides) {
+    const cfg = this.resolveConfig(overrides);
+    if (!target) throw new Error('capture 需要传入要截图的元素');
+
+    const lib = await this.loadLib(cfg.vendorPath);
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    const previousStyle = target.getAttribute('style');
+    this.showOffscreen(target, cfg);
+
+    try {
+      // 等一帧，让布局与字体稳定
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 80)));
+
+      const rect = target.getBoundingClientRect();
+      const height = Math.ceil(Math.max(rect.height, target.scrollHeight));
+
+      const dataUrl = await lib.domToPng(target, {
+        scale: cfg.scale,
+        width: cfg.width,
+        height,
+        backgroundColor: cfg.backgroundColor,
+      });
+
+      return { dataUrl, width: cfg.width, height, scale: cfg.scale };
+    } finally {
+      if (previousStyle === null) target.removeAttribute('style');
+      else target.setAttribute('style', previousStyle);
+    }
+  },
+
+  buildFileName(instance) {
+    const cfg = this.resolveConfig();
+    if (typeof cfg.fileName === 'function') return cfg.fileName(instance);
+    return 'calendar.png';
+  },
+
+  /**
+   * dataURL 直接解成 Blob。
+   * 不能用 fetch(dataURL)：会被 CSP 的 connect-src 'self' 拦下。
+   */
+  dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl).split(',');
+    const meta = parts[0] || '';
+    const base64 = parts[1] || '';
+    const mimeMatch = /data:([^;]+)/.exec(meta);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  },
+
+  // ---------- 以下为本站页面的对接逻辑 ----------
 
   async exportAsImage(instance) {
     if (instance.mobileDetailModal) Modal.close(instance.mobileDetailModal);
 
     const button = instance.exportBtn;
-    const originalHtml = button.innerHTML;
-    button.disabled = true;
-    button.setAttribute('aria-busy', 'true');
-
-    const target = instance.screenshotTarget;
-    if (!target) {
-      button.disabled = false;
-      button.removeAttribute('aria-busy');
-      button.innerHTML = originalHtml;
-      Toast.error('导出失败：找不到导出容器');
-      return;
+    const originalHtml = button ? button.innerHTML : '';
+    if (button) {
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
     }
-    const previousStyle = target.getAttribute('style');
+
+    const target = instance.screenshotTarget
+      || document.getElementById(this.resolveConfig().targetId);
 
     try {
-      const lib = await this.loadLib();
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      if (!target) throw new Error('找不到导出容器');
 
-      // 先按当前月份重渲染（PC 样式），再显示出来测量高度
-      instance.renderExportCalendar();
-      this.showOffscreen(target);
-      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 80)));
+      // 先按当前月份重渲染（PC 样式），再交给 capture()
+      if (typeof instance.renderExportCalendar === 'function') instance.renderExportCalendar();
 
-      const width = 800;
-      // scrollHeight 更大时说明有内容溢出，按较大的算，避免底部被裁掉
-      const rect = target.getBoundingClientRect();
-      const height = Math.ceil(Math.max(rect.height, target.scrollHeight));
-
-      const dataUrl = await lib.domToPng(target, {
-        scale: 2,
-        width,
-        height,
-        backgroundColor: '#FAFAFA',
-      });
-
-      const year = instance.currentDate.getFullYear();
-      const month = instance.currentDate.getMonth() + 1;
+      const { dataUrl } = await this.capture(target);
 
       instance.exportedImage.src = dataUrl;
       instance.downloadBtn.href = dataUrl;
-      instance.downloadBtn.download = `${year}年${month}月光遇红黑石日历.png`;
+      instance.downloadBtn.download = this.buildFileName(instance);
       Modal.open(instance.exportModal);
 
-      if (instance.isMobile) this.setupMobileViewer(instance, dataUrl, year, month);
+      if (instance.isMobile) this.setupMobileViewer(instance, dataUrl);
     } catch (error) {
       console.error(error);
       Toast.error('导出失败，请稍后重试');
     } finally {
-      if (previousStyle === null) target.removeAttribute('style');
-      else target.setAttribute('style', previousStyle);
-
-      button.disabled = false;
-      button.removeAttribute('aria-busy');
-      button.innerHTML = originalHtml;
+      if (button) {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        button.innerHTML = originalHtml;
+      }
     }
   },
 
-  /** 移动端把 dataURL 放进全屏查看层，避免 window.open(dataURI) 白屏 */
-  setupMobileViewer(instance, dataUrl, year, month) {
+  /** 移动端全屏查看，避免 window.open(dataURI) 白屏 */
+  setupMobileViewer(instance, dataUrl) {
     instance.exportedImage.style.maxWidth = '100%';
     instance.exportedImage.style.height = 'auto';
     instance.exportedImage.style.cursor = 'zoom-in';
@@ -124,38 +189,20 @@ window.CalendarExport = {
 
     const { overlay, bigImg } = instance._exportImgViewer;
     bigImg.src = dataUrl;
-    bigImg.alt = `${year}年${month}月红黑石日历`;
+    bigImg.alt = this.buildFileName(instance).replace(/\.png$/i, '');
     instance.exportedImage.onclick = () => Modal.open(overlay);
   },
 
-  /**
-   * dataURL 直接解成 Blob。
-   * 不能用 fetch(dataURL)：会被 CSP 的 connect-src 'self' 拦下，导致分享永远失败。
-   */
-  dataUrlToBlob(dataUrl) {
-    const [meta, base64] = dataUrl.split(',');
-    const mimeMatch = /data:([^;]+)/.exec(meta || '');
-    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return new Blob([bytes], { type: mime });
-  },
-
-  /** 不支持分享时退回下载，而不是只弹一句提示 */
+  /** 不支持分享时的兜底：直接下载 */
   fallbackDownload(instance) {
-    if (instance.downloadBtn && instance.downloadBtn.href) {
-      instance.downloadBtn.click();
-    }
+    if (instance.downloadBtn && instance.downloadBtn.href) instance.downloadBtn.click();
   },
 
   async shareImage(instance) {
     const src = instance.exportedImage.src;
     if (!src || !src.startsWith('data:')) return;
 
-    const year = instance.currentDate.getFullYear();
-    const month = instance.currentDate.getMonth() + 1;
-    const fileName = `${year}年${month}月光遇红黑石日历.png`;
+    const fileName = this.buildFileName(instance);
 
     if (!navigator.share) {
       Toast.warn('当前浏览器不支持分享，已改为下载图片');
@@ -173,9 +220,12 @@ window.CalendarExport = {
         return;
       }
 
-      await navigator.share({ title: '光遇红黑石日历', text: `${year}年${month}月光遇红黑石日历`, files: [file] });
+      await navigator.share({
+        title: SITE.name,
+        text: fileName.replace(/\.png$/i, ''),
+        files: [file],
+      });
     } catch (error) {
-      // 用户主动取消不算失败
       if (error && error.name === 'AbortError') return;
       console.error('分享失败:', error);
       Toast.error('系统分享不可用，已改为下载图片');

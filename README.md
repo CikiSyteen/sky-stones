@@ -34,19 +34,19 @@
 
 | 星期 | 场次 |
 | --- | --- |
-| 周五 | 11:08~12:00、17:08~18:00、21:08~22:00（下半月）、23:08~24:00 |
-| 周六 | 10:08~11:00、14:08~15:00、19:08~20:00（上半月）、22:08~23:00 |
-| 周日 | 07:08~08:00、13:08~14:00、19:08~20:00、21:08~22:00 |
+| 周五 | 11:08\~12:00、17:08\~18:00、21:08\~22:00（下半月）、23:08\~24:00 |
+| 周六 | 10:08\~11:00、14:08\~15:00、19:08\~20:00（上半月）、22:08\~23:00 |
+| 周日 | 07:08\~08:00、13:08\~14:00、19:08\~20:00、21:08\~22:00 |
 
 > 2026 年新增场次（只增加场次，不改变红石/黑石的日期规则）：
-> 上半月周六 +19:08~20:00；下半月周五 +21:08~22:00；每周日 +21:08~22:00。
+> 上半月周六 +19:08\~20:00；下半月周五 +21:08\~22:00；每周日 +21:08\~22:00。
 
 ### 黑石
 
 | 时间 | 星期 | 场次 |
 | --- | --- | --- |
-| 每月 1–15 日 | 周二 | 09:08~10:00、14:08~15:00、19:08~20:00 |
-| 每月 16 日–月底 | 周三 | 09:08~10:00、15:08~16:00、21:08~22:00 |
+| 每月 1–15 日 | 周二 | 09:08\~10:00、14:08\~15:00、19:08\~20:00 |
+| 每月 16 日–月底 | 周三 | 09:08\~10:00、15:08\~16:00、21:08\~22:00 |
 
 **跨月取消规则**：若某周二与周三分属不同月份（跨月末/月初），当周黑石不降落；同一月份内的 15/16 分界不算跨月。
 
@@ -161,6 +161,78 @@ pnpm deploy
 | 2026-05-03 | 细节调整 | 会话内容未留存 | [会话](https://www.doubao.com/thread/xusDcMfIVcnPdi8cT) |
 | 2026-05-09 | 通知与说明弹窗 | 浏览器通知提醒、测试水印、说明弹窗、开发者模式入口 | [会话](https://www.doubao.com/thread/xe3ygUzb7DK5mh2RQ) |
 | 2026-05-10 | 破晓季机制 · 开源 | 说明页接入黑暗腐蚀机制；GitHub 建仓，v4.0 初版 | [会话](https://www.doubao.com/thread/xLfY9vYrKfKk5gpqR) |
+
+## 复用导出模块
+
+`public/stones/js/calendarExport.js` 与具体业务解耦，可以直接搬到别的静态项目里用。它只做三件事：加载同源截图库、把目标元素截成 PNG、把 dataURL 转成可下载 / 可分享的 Blob。
+
+### 1. 准备截图库
+
+```bash
+pnpm add modern-screenshot
+```
+
+用 esbuild 打成 IIFE 全局包（本项目见 `scripts/build.mjs`）：
+
+```js
+await build({
+  entryPoints: ['src/vendor/modern-screenshot.js'], // export * from 'modern-screenshot'
+  outfile: 'dist/assets/modern-screenshot.js',
+  bundle: true,
+  format: 'iife',
+  globalName: 'ModernScreenshot',
+  minify: true,
+});
+```
+
+### 2. 放一个离屏容器
+
+容器里的 DOM 就是导出图的内容。**用页面已有的样式即可**——本项目直接复用 PC 视图那套日历，所以导出图与网页天然一致。
+
+```html
+<div id="captureClip" aria-hidden="true">
+  <div id="screenshotTarget" style="display:none">
+    <!-- 希望出现在图片里的内容 -->
+  </div>
+</div>
+```
+
+```css
+#captureClip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 800px;
+  height: 0;
+  overflow: hidden; /* 关键：裁掉，用户看不到 */
+  pointer-events: none;
+  z-index: -1;
+}
+```
+
+> 容器必须留在文档原点 `(0,0)`。放到 `position: fixed; top: -9999px` 会截出空白图——截图库按视口坐标裁剪。
+
+### 3. 调用
+
+```js
+const { dataUrl } = await CalendarExport.capture(
+  document.getElementById('screenshotTarget'),
+  { width: 800, scale: 2, backgroundColor: '#FAFAFA' }
+);
+```
+
+| 配置项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `targetId` | `'screenshotTarget'` | 被截图的元素 id |
+| `width` | `800` | 逻辑宽度（px） |
+| `scale` | `2` | 像素倍率，2 => 输出 1600px 宽 |
+| `backgroundColor` | `'#FAFAFA'` | 图片底色，建议与容器背景一致 |
+| `vendorPath` | `'./vendor/modern-screenshot.js'` | 截图库地址，必须同源 |
+| `fileName` | `null` | `(instance) => string`，自定义文件名 |
+
+默认值改 `EXPORT_CONFIG`（`js/config.js`），单次调用用第二个参数覆盖。
+
+分享与下载是可选的下一步：`dataUrlToBlob(dataUrl)` 拿到 Blob 后交给 `navigator.share({ files })`，不支持时用 `<a download>` 兜底。**不要用 `fetch(dataURL)` 取 Blob**——CSP 的 `connect-src 'self'` 会把它拦掉。
 
 ## 反馈与贡献
 

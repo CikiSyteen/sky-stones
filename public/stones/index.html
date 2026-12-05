@@ -60,6 +60,11 @@
       </div>
       <div id="exportCalendarGrid" class="calendar-grid grid"></div>
     </div>
+    <!-- 图片左下角的项目署名，文字由 SITE.repo 注入 -->
+    <div class="mt-3 flex items-center gap-1.5 text-[11px] text-gray-400">
+      <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+      <span id="exportRepoLabel"></span>
+    </div>
   </div>
   </div>
 
@@ -270,6 +275,17 @@
           <h3 class="text-xl font-semibold mb-1">更新日志</h3>
           <p class="text-xs text-gray-400 mb-5">v4.x 及更早的记录根据原仓库提交历史整理；更早的原型迭代见下方「开发历史」。</p>
           <ol class="space-y-5">
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v5.0.5</span>
+                <time class="text-xs text-gray-400">2026-12-06</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>导出图左下角增加 GitHub 仓库署名（图标 + 地址）</li>
+                <li>导出模块拆出可复用的 <code class="text-xs bg-gray-100 px-1 rounded">capture()</code> 接口，配置集中到 <code class="text-xs bg-gray-100 px-1 rounded">EXPORT_CONFIG</code>，方便其它项目接入</li>
+                <li>修复 README 里时间段被渲染成删除线的问题</li>
+              </ul>
+            </li>
             <li class="border-l-2 border-primary/40 pl-4">
               <div class="flex items-baseline gap-2 flex-wrap">
                 <span class="text-sm font-bold text-primary">v5.0.4</span>

@@ -12,6 +12,25 @@ const SITE = {
 // 所有时间判断都按北京时间，避免用户设备时区不同导致错位
 const CN_TIMEZONE = 'Asia/Shanghai';
 
+/**
+ * 图片导出配置 —— 其它项目接入时改这里即可
+ * （也可以调用时用 CalendarExport.capture(el, { ... }) 逐个覆盖）
+ */
+const EXPORT_CONFIG = {
+  targetId: 'screenshotTarget', // 被截图的离屏容器 id
+  width: 800,                   // 导出图逻辑宽度（px）
+  scale: 2,                     // 像素倍率，2 => 1600px 宽
+  backgroundColor: '#FAFAFA',
+  vendorPath: './vendor/modern-screenshot.js',
+  // 返回导出文件名；不配置则用默认规则
+  fileName: (instance) => {
+    if (!instance || !instance.currentDate) return 'calendar.png';
+    const year = instance.currentDate.getFullYear();
+    const month = instance.currentDate.getMonth() + 1;
+    return `${year}年${month}月${SITE.name}.png`;
+  },
+};
+
 const STONE_CONFIG = {
   // 各星期的常规场次（北京时间）
   timeSlots: {
