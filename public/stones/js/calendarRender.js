@@ -25,8 +25,10 @@ window.CalendarRenderer = {
       dayEl.classList.add('text-gray-800', 'bg-white');
     }
 
+    const showBadge = instance.showTodayElements && isToday;
+
     if (useMobile) {
-      this.createMobileDayContent(dayEl, day, hasRed, hasBlack);
+      this.createMobileDayContent(dayEl, day, hasRed, hasBlack, showBadge);
       if (isCurrentMonth && (hasRed || hasBlack)) {
         const map = instance.getMap(day);
         const area = instance.getArea(map, dayOfWeek);
@@ -44,26 +46,41 @@ window.CalendarRenderer = {
       }
     } else {
       this.createPcDayContent(dayEl, day, date, hasRed, hasBlack, dayOfWeek, instance);
+      // 桌面端角标贴右上
+      if (showBadge) {
+        const todayBadge = document.createElement('div');
+        todayBadge.className = 'today-badge';
+        todayBadge.textContent = '今日';
+        dayEl.appendChild(todayBadge);
+      }
     }
 
-    // 今日标记：桌面端显示「今日」角标，移动端改用描边（角标会压住日期数字）
-    if (instance.showTodayElements && isToday) {
+    if (showBadge) {
       dayEl.classList.add('is-today');
       dayEl.setAttribute('aria-current', 'date');
-      const todayBadge = document.createElement('div');
-      todayBadge.className = 'today-badge';
-      todayBadge.textContent = '今日';
-      dayEl.appendChild(todayBadge);
     }
 
     return dayEl;
   },
 
-  createMobileDayContent(dayEl, day, hasRed, hasBlack) {
+  createMobileDayContent(dayEl, day, hasRed, hasBlack, showBadge = false) {
+    // 日期单独一行，角标叠在这一行里：只盖住数字，不碰下面的红石/黑石标签
+    const dateLine = document.createElement('div');
+    dateLine.className = 'mobile-date-line';
+
     const dateNum = document.createElement('div');
     dateNum.className = 'mobile-date-num';
     dateNum.textContent = day;
-    dayEl.appendChild(dateNum);
+    dateLine.appendChild(dateNum);
+
+    if (showBadge) {
+      const todayBadge = document.createElement('div');
+      todayBadge.className = 'today-badge';
+      todayBadge.textContent = '今日';
+      dateLine.appendChild(todayBadge);
+    }
+
+    dayEl.appendChild(dateLine);
     if (hasRed || hasBlack) {
       const typeTag = document.createElement('div');
       typeTag.className = 'mobile-stone-type';

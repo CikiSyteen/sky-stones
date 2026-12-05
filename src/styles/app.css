@@ -286,9 +286,15 @@ body.modal-open {
   margin-top: 2px;
 }
 
-/* 「今日」格子：移动端格子窄，角标会盖住日期数字——这是预期效果，
-   只需保证角标在格子里居中 */
-.mobile-day-cell.is-today .today-badge {
+/* 日期行：角标只在这一行里居中，盖住日期数字但不盖住红石/黑石标签 */
+.mobile-date-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-date-line .today-badge {
   top: 50%;
   left: 50%;
   right: auto;
