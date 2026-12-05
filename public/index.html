@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>光遇国服工具集 · sky tool</title>
+  <meta name="description" content="《光·遇》国服玩家的小工具集合：红黑石降落日历、倒计时与图片导出。轻量、离线可用、不收集数据。">
+  <meta name="theme-color" content="#D05D5A">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://sky-tool.cikio.cn/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="min-h-screen bg-[#fafafa] text-gray-800 font-sans antialiased">
+<!--@ICONS-->
+
+  <div class="mx-auto max-w-3xl px-5 py-14 md:py-20">
+    <header>
+      <p class="text-[11px] tracking-[0.22em] uppercase text-primary font-semibold">sky tool</p>
+      <h1 class="mt-3 text-3xl md:text-4xl font-bold tracking-tight">光遇国服工具集</h1>
+      <p class="mt-3 text-gray-500 leading-relaxed max-w-xl">
+        给《光·遇》国服玩家做的小工具。纯静态、可离线、不收集任何数据。
+      </p>
+    </header>
+
+    <main class="mt-10 grid gap-4">
+      <a href="./stones/"
+         class="group relative block rounded-2xl bg-white p-5 md:p-6 shadow-sm border border-gray-100 transition hover:shadow-md hover:border-primary/30">
+        <div class="flex items-start gap-4">
+          <span class="grid place-items-center w-11 h-11 rounded-xl bg-primary/10 text-primary shrink-0">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar-days"/></svg>
+          </span>
+          <div class="min-w-0">
+            <h2 class="font-semibold text-lg flex items-center gap-2 flex-wrap">
+              红黑石日历
+              <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-primary/10 text-primary">常用</span>
+            </h2>
+            <p class="mt-1 text-sm text-gray-500 leading-relaxed">
+              查看红石、黑石的降落时间与地点，带实时倒计时、时间校准与整月图片导出。
+            </p>
+            <p class="mt-2 text-xs text-gray-400">/stones/</p>
+          </div>
+          <svg class="icon ml-auto mt-1 text-gray-300 transition group-hover:text-primary" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+        </div>
+      </a>
+
+      <div class="rounded-2xl border border-dashed border-gray-200 p-5 text-sm text-gray-400 flex items-center gap-3">
+        <svg class="icon shrink-0" aria-hidden="true"><use href="#i-sparkles"/></svg>
+        <span>更多工具还在做。想要什么，欢迎到 GitHub 提 issue。</span>
+      </div>
+    </main>
+
+    <footer class="mt-14 border-t border-gray-100 pt-5 text-xs text-gray-400 flex items-center justify-between gap-4 flex-wrap">
+      <span>© <span id="year">2026</span> cikio</span>
+      <a class="inline-flex items-center gap-1.5 hover:text-primary transition"
+         href="https://github.com/CikiSyteen/sky-stones" target="_blank" rel="noopener noreferrer">
+        <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+        <span>源码</span>
+      </a>
+    </footer>
+  </div>
+
+  <script src="assets/hub.js" defer></script>
+</body>
+</html>

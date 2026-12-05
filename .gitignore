@@ -1,0 +1,14 @@
+# 依赖与构建产物
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+
+# AI 助手本地记忆
+.workbuddy/
+.codebuddy/
+
+# 系统与日志
+.DS_Store
+Thumbs.db
+*.log

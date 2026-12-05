@@ -1,0 +1,4 @@
+# 旧站 sky-stones.pages.dev 保留域名，整站 301 到新地址。
+# 这个文件只对 Git 直连的旧 Cloudflare Pages 项目生效（发布目录 = 仓库根）；
+# 新站是 Worker + Static Assets，构建产物在 dist/，不会带上本文件。
+/* https://sky-tool.cikio.cn/stones/:splat 301

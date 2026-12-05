@@ -1,0 +1,411 @@
+@import "tailwindcss";
+
+/* 扫描的源文件：模板与页面脚本里都会动态拼类名 */
+@source "../../public/**/*.html";
+@source "../../public/stones/js/**/*.js";
+
+@theme {
+  --color-primary: #d05d5a;
+  --color-primary-dark: #b71c1c;
+  --color-blackstone: #6b6b6b;
+  --color-secondary: #fce4ec;
+  --color-accent: #ff5252;
+  --color-neutral: #f5f5f5;
+  --font-sans: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+/* ---------- 组件级工具类 ---------- */
+@utility content-auto {
+  content-visibility: auto;
+}
+
+@utility calendar-day-hover {
+  @apply transition-all duration-200 hover:scale-105 rounded-md;
+}
+
+@utility btn-primary {
+  @apply bg-primary text-white px-4 py-2 rounded-md transition-all duration-200 hover:bg-accent hover:shadow-md active:scale-95;
+}
+
+@utility btn-icon {
+  @apply bg-white text-primary border border-primary/20 p-2 rounded-full transition-all duration-200 hover:bg-secondary hover:shadow-sm active:scale-95;
+}
+
+@utility today-badge {
+  @apply absolute top-1 right-1 bg-white text-primary border border-primary text-xs px-1 rounded font-medium;
+}
+
+@utility redstone-bg {
+  @apply bg-primary text-white;
+}
+
+@utility blackstone-bg {
+  @apply bg-blackstone text-white;
+}
+
+@utility mobile-day-cell {
+  @apply flex flex-col items-center justify-center text-center p-1 cursor-pointer;
+}
+
+@utility detail-modal {
+  @apply fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4;
+}
+
+@utility detail-content {
+  @apply bg-white rounded-xl p-6 max-w-md w-full max-h-[80vh] overflow-auto shadow-xl;
+}
+
+/* ---------- 图标（内联 SVG sprite） ---------- */
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.125em;
+  display: inline-block;
+  overflow: visible;
+}
+
+/* ---------- 全局样式 ---------- */
+body {
+  background-color: #fafafa;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 键盘可见焦点，鼠标点击不显示 */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 弹窗打开时锁定滚动 */
+body.modal-open {
+  overflow: hidden;
+}
+
+.calendar-transition {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.calendar-enter {
+  transform: translateX(20px);
+  opacity: 0;
+}
+.calendar-exit {
+  transform: translateX(-20px);
+  opacity: 0;
+}
+.day-cell {
+  transition: all 0.2s ease;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d32f2f;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b71c1c;
+}
+
+.screenshot-area {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  background-color: #fafafa;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.calendar-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+#devModeToggle:checked + div {
+  background-color: #d05d5a;
+}
+#devModeToggle:checked ~ .dot {
+  transform: translateX(100%);
+}
+
+.pc-day-cell {
+  padding: 2px;
+  display: flex;
+  aspect-ratio: 1/1;
+}
+.mobile-day-cell {
+  aspect-ratio: 1/1;
+}
+.stone-type {
+  font-size: 0.9rem;
+  font-weight: bold;
+  margin-left: 0.3rem;
+}
+.mobile-stone-type {
+  font-size: 0.7rem;
+  font-weight: bold;
+  margin-top: 2px;
+}
+.stone-area {
+  font-size: 0.8rem;
+  text-align: center;
+  margin-bottom: 0.05rem;
+  opacity: 0.9;
+}
+.stone-time {
+  font-size: 0.75rem;
+  line-height: 1.1;
+  text-align: center;
+}
+.date-num {
+  font-size: 1rem;
+}
+.mobile-date-num {
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+.header-row {
+  margin-bottom: 0.1rem;
+  justify-content: center;
+}
+.content-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 说明弹窗默认隐藏，由 .show 打开 */
+.detail-modal {
+  display: none !important;
+}
+.detail-modal.show {
+  display: flex !important;
+}
+
+#internationalLinkContainer .text-xs {
+  font-size: 0.625rem;
+}
+
+/* 确保截图时今日标记不被裁剪 */
+.screenshot-area .today-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background-color: white;
+  color: #d05d5a;
+  border: 1px solid #d05d5a;
+  font-size: 0.7rem;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-weight: 500;
+  z-index: 5;
+  white-space: nowrap;
+}
+.screenshot-area .pc-day-cell {
+  overflow: visible !important;
+  min-height: 70px;
+}
+
+/* 成就彩蛋 */
+#achievementEgg {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%) translateX(-110%);
+  z-index: 9999;
+  background: linear-gradient(135deg, #d05d5a 0%, #b71c1c 100%);
+  color: white;
+  padding: 1.5rem 2rem;
+  border-radius: 0 12px 12px 0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+}
+#achievementEgg.show {
+  transform: translateY(-50%) translateX(0);
+}
+#achievementEgg .egg-icon {
+  font-size: 2rem;
+  opacity: 0.9;
+  animation: pulse 2s infinite ease-in-out;
+}
+#achievementEgg .egg-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+#achievementEgg .egg-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+#achievementEgg .egg-desc {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* 轻提示 */
+.toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  max-width: 80vw;
+  text-align: center;
+}
+.toast-success { background: #16a34a; }
+.toast-warn { background: #ca8a04; }
+.toast-error { background: #dc2626; }
+
+/* ---------- 移动端 ---------- */
+@media (min-width: 641px) {
+  .mobile-only {
+    display: none !important;
+  }
+  #mobileDetailModal {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0.5rem !important;
+  }
+  .bg-white.rounded-xl.shadow-lg {
+    padding: 0.75rem !important;
+  }
+  .btn-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .btn-primary {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+  #internationalLinkContainer {
+    top: 0.5rem;
+    left: 0.5rem;
+    transform: none;
+    z-index: 40;
+  }
+  #internationalLinkBtn {
+    width: 2rem !important;
+    height: 2rem !important;
+    font-size: 0.875rem;
+  }
+  .fixed.top-4.right-4 {
+    top: auto;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 50;
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 0.5rem;
+    border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+  .grid.grid-cols-7.gap-2.mb-2 > div {
+    font-size: 0.75rem;
+    padding: 0.5rem 0;
+  }
+  #exportModal .bg-white.rounded-xl.p-6 {
+    margin: 0.5rem;
+    padding: 1rem !important;
+  }
+  footer {
+    margin: 1rem 0 60px 0;
+  }
+  h1.text-\[clamp\(1\.5rem\,4vw\,2rem\)\] {
+    font-size: clamp(1.2rem, 5vw, 1.8rem);
+  }
+  h2#currentMonth {
+    font-size: clamp(1rem, 4vw, 1.2rem);
+  }
+  .pc-only {
+    display: none !important;
+  }
+  .screenshot-area {
+    max-width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
+  }
+  #achievementEgg {
+    padding: 1rem 1.5rem;
+    max-width: 80%;
+  }
+  #achievementEgg .egg-icon {
+    font-size: 1.5rem;
+  }
+  #achievementEgg .egg-title {
+    font-size: 1rem;
+  }
+  #achievementEgg .egg-desc {
+    font-size: 0.8rem;
+  }
+}
+
+/* ---------- 导出用离屏画布 ---------- */
+.export-canvas {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  width: 800px;
+  background: #fafafa;
+  padding: 20px;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+.export-canvas .export-cell {
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.export-canvas .export-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+/* ---------- 尊重减少动效偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

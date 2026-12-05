@@ -1,0 +1,23 @@
+{
+  "name": "sky-tool-stones",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "description": "光遇国服红黑石日历 · https://sky-tool.cikio.cn/stones/",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && wrangler dev",
+    "deploy": "node scripts/build.mjs && wrangler deploy",
+    "check:size": "node scripts/size-report.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "esbuild": "^0.28.2",
+    "lucide-static": "^1.87.0",
+    "tailwindcss": "^4.3.5",
+    "wrangler": "^4.171.0"
+  },
+  "dependencies": {
+    "modern-screenshot": "^4.7.0"
+  }
+}
