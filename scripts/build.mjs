@@ -64,6 +64,8 @@ async function main() {
     throw error;
   }
 
+  await writeFile(join(dist, 'version.json'), JSON.stringify({ version: `v${pkg.version}` }) + '\n', 'utf8');
+
   log('打包 modern-screenshot');
   await mkdir(join(dist, 'stones', 'vendor'), { recursive: true });
   await build({

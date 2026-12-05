@@ -114,6 +114,18 @@ body.modal-open {
   background: #b71c1c;
 }
 
+/* 离屏截图容器：零高度 + overflow:hidden，截图期间也不会被看到 */
+#captureClip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 800px;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
 .screenshot-area {
   display: none;
   position: absolute;

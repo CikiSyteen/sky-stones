@@ -32,8 +32,9 @@ window.CalendarUI = {
     });
 
     // ---- 标签页 ----
-    const tabs = [$('tab-usage'), $('tab-mechanics'), $('tab-about')];
-    const panels = [$('content-usage'), $('content-mechanics'), $('content-about')];
+    // 从 DOM 推导标签与面板，新增标签页无需改 JS
+    const tabs = Array.from(infoModal.querySelectorAll('.tab-btn'));
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
 
     const activateTab = (index) => {
       tabs.forEach((tab, i) => {

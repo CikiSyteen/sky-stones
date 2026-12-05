@@ -39,7 +39,8 @@
     </div>
   </div>
 
-  <!-- 导出用离屏日历（不参与可访问性树） -->
+  <!-- 导出用离屏日历：零高度 + overflow:hidden 裁剪，截图期间也不会被看见 -->
+  <div id="captureClip" aria-hidden="true">
   <div class="screenshot-area" id="screenshotTarget" aria-hidden="true">
     <header class="text-center mb-4">
       <h2 class="text-[clamp(1.5rem,4vw,2rem)] font-bold text-primary mb-3">光遇国服红黑石日历</h2>
@@ -60,6 +61,7 @@
       <div id="exportCalendarGrid" class="calendar-grid grid"></div>
     </div>
   </div>
+  </div>
 
   <!-- 说明弹窗 -->
   <div id="infoModal" class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" aria-hidden="true">
@@ -78,6 +80,8 @@
                   class="tab-btn py-2 px-4 border-b-2 border-transparent text-gray-500 font-medium">游戏机制</button>
           <button id="tab-about" type="button" role="tab" aria-selected="false" aria-controls="content-about"
                   class="tab-btn py-2 px-4 border-b-2 border-transparent text-gray-500 font-medium">关于项目</button>
+          <button id="tab-changelog" type="button" role="tab" aria-selected="false" aria-controls="content-changelog"
+                  class="tab-btn py-2 px-4 border-b-2 border-transparent text-gray-500 font-medium">更新日志</button>
         </div>
       </div>
       <div id="content-usage" class="tab-content space-y-6" role="tabpanel" aria-labelledby="tab-usage">
@@ -93,17 +97,46 @@
               <div class="flex items-center"><div class="w-4 h-4 rounded border-2 mr-2 flex-shrink-0" style="border-color: #D1D5DB;"></div><span class="text-gray-700">无红黑石 / 全部结束后：默认灰色</span></div>
             </div>
           </div>
-          <div class="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden">
-            <table class="min-w-full text-sm">
-              <thead><tr class="bg-gray-100 border-b border-gray-200"><th class="text-left py-2 px-3 font-medium text-gray-700">信息条显示</th><th class="text-left py-2 px-3 font-medium text-gray-700">含义</th></tr></thead>
-              <tbody class="divide-y divide-gray-100">
-                <tr><td class="py-2 px-3 text-gray-800">今天无红黑石</td><td class="py-2 px-3 text-gray-500">当日没有红石或黑石降落</td></tr>
-                <tr><td class="py-2 px-3"><span class="text-red-500 font-medium">红石 / 黑石 正在进行中</span><span class="text-xs text-gray-400 ml-2">+ 右上角倒计时</span></td><td class="py-2 px-3 text-gray-500">当前正处于某个降落时段内，倒计时显示距离本场结束的剩余时间</td></tr>
-                <tr><td class="py-2 px-3"><span class="text-orange-500 font-medium">即将结束</span><span class="text-xs text-gray-400 ml-2">+ 倒计时 +</span><svg class="icon text-blue-500" aria-hidden="true"><use href="#i-circle-help"/></svg></td><td class="py-2 px-3 text-gray-500">结束前 5 分钟内，不推荐前往。点击蓝色问号可查看具体原因</td></tr>
-                <tr><td class="py-2 px-3 text-blue-600 font-medium">距离下一场还有 X 分钟</td><td class="py-2 px-3 text-gray-500">当日还有未开始的时段，显示等待时间及降落地点</td></tr>
-                <tr><td class="py-2 px-3 text-gray-500 font-medium">今日红石 / 黑石已全部结束</td><td class="py-2 px-3 text-gray-500">当日所有时段均已过，边框恢复默认灰色</td></tr>
-              </tbody>
-            </table>
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-x-4 items-center mb-2">
+              <div class="text-xs font-medium text-gray-500">信息条显示</div>
+              <div class="hidden md:block text-xs font-medium text-gray-500">对应含义</div>
+            </div>
+            <div class="space-y-3">
+              <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-x-4 gap-y-1.5 items-center">
+                <div class="bg-white rounded-lg px-3 py-2 text-xs text-center shadow-sm" style="border:1px solid #D1D5DB">今天无红黑石</div>
+                <p class="text-sm text-gray-500">当日没有红石或黑石降落，边框为默认灰色。</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-x-4 gap-y-1.5 items-center">
+                <div class="relative bg-white rounded-lg px-3 py-2 text-xs text-center shadow-sm leading-relaxed" style="border:2px solid #D05D5A">
+                  <span class="absolute top-1 right-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-red-100 text-primary">12:34</span>
+                  <div><span class="text-primary font-bold">红石</span>正在进行中</div>
+                  <div class="text-gray-600">降落地点：暮土·失落方舟</div>
+                  <div class="text-gray-600">时间：13:08~14:00</div>
+                </div>
+                <p class="text-sm text-gray-500">正处于某个降落时段内。右上角倒计时显示距离本场结束还剩多久，边框用红石的同色。</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-x-4 gap-y-1.5 items-center">
+                <div class="relative bg-white rounded-lg px-3 py-2 text-xs text-center shadow-sm leading-relaxed" style="border:2px solid #6B6B6B">
+                  <span class="absolute top-1 right-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-gray-100 text-blackstone">04:12</span>
+                  <div><span class="text-blackstone font-bold underline decoration-dotted">黑石</span>即将结束 <svg class="icon text-blue-500" aria-hidden="true"><use href="#i-circle-help"/></svg></div>
+                  <div class="text-gray-600">降落地点：云野·仙乡</div>
+                  <div class="text-gray-600">时间：21:08~22:00</div>
+                </div>
+                <p class="text-sm text-gray-500">结束前 10 分钟提示「即将结束」；5 分钟内会额外出现蓝色问号，点击可看「来不及拿奖励」的原因。黑石日边框为灰色。</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-x-4 gap-y-1.5 items-center">
+                <div class="bg-white rounded-lg px-3 py-2 text-xs text-center shadow-sm leading-relaxed" style="border:2px solid #D05D5A">
+                  <div>距离下一场<span class="text-primary font-bold">红石</span>还有3小时9分钟</div>
+                  <div class="text-gray-600">降落地点：暮土·失落方舟</div>
+                </div>
+                <p class="text-sm text-gray-500">当日还有未开始的时段，显示最快一场的等待时间与降落地点。</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-x-4 gap-y-1.5 items-center">
+                <div class="bg-white rounded-lg px-3 py-2 text-xs text-center shadow-sm" style="border:1px solid #D1D5DB">今日<span class="text-primary font-bold">红石</span>已全部结束</div>
+                <p class="text-sm text-gray-500">当日所有时段均已过，边框恢复默认灰色。</p>
+              </div>
+            </div>
           </div>
         </section>
         <section>
@@ -231,6 +264,92 @@
           <a href="../" class="text-sm bg-gray-100 hover:bg-gray-200 text-gray-800 px-3 py-2 rounded-full transition-colors flex items-center gap-2"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>工具集首页</a>
         </div></section>
         <section><h3 class="text-xl font-semibold mb-3">联系与反馈</h3><div class="bg-gray-50 border border-gray-200 rounded-lg p-4"><p class="text-sm text-gray-600 mb-2">Bug 反馈或功能建议，可通过以下方式联系：</p><p class="text-sm text-gray-600 mb-2 flex items-center gap-2"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><a href="https://github.com/CikiSyteen/sky-stones/issues" class="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">GitHub Issues</a></p><p class="text-sm text-gray-600 flex items-center gap-2"><svg class="icon text-primary" aria-hidden="true"><use href="#i-info"/></svg><a href="mailto:ciki2099@foxmail.com" class="text-blue-600 hover:underline">ciki2099@foxmail.com</a></p></div></section>
+      </div>
+      <div id="content-changelog" class="tab-content space-y-6 hidden" role="tabpanel" aria-labelledby="tab-changelog">
+        <section>
+          <h3 class="text-xl font-semibold mb-1">更新日志</h3>
+          <p class="text-xs text-gray-400 mb-5">v4.x 及更早的记录根据原仓库提交历史整理。</p>
+          <ol class="space-y-5">
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v5.0.2</span>
+                <time class="text-xs text-gray-400">2026-12-06</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>使用说明的「信息条显示」改成真实模拟条目 + 对应含义，不再是纯文字配色示意</li>
+                <li>说明新增「更新日志」标签页，按版本记录改动，v4.x 根据原仓库提交历史整理</li>
+                <li>新增「发现新版本」提示条：检测到新版本后可一键刷新</li>
+                <li>修复导出瞬间离屏日历短暂叠在页面上的重叠闪烁</li>
+              </ul>
+            </li>
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v5.0.1</span>
+                <time class="text-xs text-gray-400">2026-12-06</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>导出图片改为直接复用 PC 视图的日历：格子之间不再有可见缝隙，红石/黑石恢复为纯文字，去掉药丸圆角</li>
+                <li>前端版本号与 Service Worker 缓存版本改为构建时注入，避免版本漂移导致看到旧缓存</li>
+              </ul>
+            </li>
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v5.0.0</span>
+                <time class="text-xs text-gray-400">2026-12-06</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>迁移到 Cloudflare Workers + Static Assets，站点改为 <code class="text-xs bg-gray-100 px-1 rounded">/stones/</code>，旧域名整站 301 跳转</li>
+                <li>新增场次：上半月周六 19:08~20:00、下半月周五 21:08~22:00、每周日 21:08~22:00</li>
+                <li>时间判断统一按北京时间，设备时区不再影响结果</li>
+                <li>移除 Tailwind / Font Awesome / html2canvas 的 CDN 依赖，全部本地化</li>
+                <li>时间校准改用同源 <code class="text-xs bg-gray-100 px-1 rounded">/cdn-cgi/trace</code>，不再请求第三方接口</li>
+                <li>Service Worker 缓存策略重做：导航网络优先、版本化缓存、离线兜底</li>
+                <li>弹窗补齐无障碍属性、Esc 关闭与焦点管理；图标按钮补 aria-label</li>
+                <li>修复页面缺少 DOCTYPE 导致的怪异模式</li>
+              </ul>
+            </li>
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v4.60-beta</span>
+                <time class="text-xs text-gray-400">2026-08-28</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>仓库结构重整：应用移入仓库根目录，清理临时的 skystone/ 目录</li>
+              </ul>
+            </li>
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v4.5x</span>
+                <time class="text-xs text-gray-400">2026-05-16 ~ 05-23</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>状态信息条支持配色、倒计时与设备时间校准</li>
+                <li>抽出 StatusBarManager，国际服入口并入提示气泡</li>
+                <li>修复移动端导出溢出与页脚位置问题</li>
+                <li>修正仓库链接与作者名</li>
+              </ul>
+            </li>
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v4.51</span>
+                <time class="text-xs text-gray-400">2026-05-10</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>修复月末黑石计算错误与彩蛋显示异常，其他细节优化</li>
+              </ul>
+            </li>
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v4.0 初版</span>
+                <time class="text-xs text-gray-400">2026-05-10</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>首次开源：日历视图、说明弹窗、开发者模式、图片导出</li>
+                <li>补充 README 与 MIT LICENSE</li>
+              </ul>
+            </li>
+          </ol>
+        </section>
       </div>
     </div>
   </div>

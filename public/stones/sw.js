@@ -66,6 +66,8 @@ self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin) return;
   if (requestUrl.pathname.startsWith('/cdn-cgi/')) return;
+  // 版本探测必须拿实时值，不能走缓存
+  if (requestUrl.pathname.endsWith('/version.json')) return;
 
   // 页面导航：网络优先
   if (request.mode === 'navigate') {
