@@ -143,6 +143,116 @@ body.modal-open {
   gap: 2px;
 }
 
+/* ---------- 导出海报（顶部横版标题栏 + 大号表头） ---------- */
+.export-poster {
+  width: 900px;
+  box-sizing: border-box;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.export-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* 纯主题红，不做渐变 */
+  background: #d05d5a;
+  color: #fff;
+  padding: 14px 22px;
+}
+
+.export-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.export-year {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+/* 月份数字：略浅的主题红底 */
+.export-monthchip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  background: #dd7d7a;
+  border-radius: 12px;
+  padding: 2px 14px 4px;
+}
+
+.export-monthchip #exportMonthNum {
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.export-unit {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.export-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.export-brand {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.export-logo {
+  width: 36px;
+  height: 36px;
+}
+
+.export-main {
+  padding: 16px 20px 14px;
+}
+
+/* 表头：大号粗体星期 + 粗黑分隔线 */
+.export-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px 0 4px;
+}
+
+.export-weekdays > div {
+  text-align: center;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  color: #111;
+  white-space: nowrap;
+}
+
+/* 导出图里日期数字比网页略大，配合更大的格子 */
+.screenshot-area .date-num {
+  font-size: 1.15rem;
+}
+
+.export-grid {
+  margin-top: 8px;
+}
+
+.export-credit {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
 #devModeToggle:checked + div {
   background-color: #d05d5a;
 }

@@ -124,6 +124,11 @@ window.CalendarRenderer = {
     } else {
       instance.exportMonthEl.textContent = `${year}年${month + 1}月`;
       instance.exportCalendarGrid.innerHTML = '';
+      // 导出海报标题栏拆成「年 + 月份色块」
+      const yearEl = document.getElementById('exportYear');
+      const monthNumEl = document.getElementById('exportMonthNum');
+      if (yearEl) yearEl.textContent = `${year}年`;
+      if (monthNumEl) monthNumEl.textContent = String(month + 1);
     }
 
     const firstDay = new Date(year, month, 1).getDay();

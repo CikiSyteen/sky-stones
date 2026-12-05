@@ -42,27 +42,46 @@
   <!-- 导出用离屏日历：零高度 + overflow:hidden 裁剪，截图期间也不会被看见 -->
   <div id="captureClip" aria-hidden="true">
   <div class="screenshot-area" id="screenshotTarget" aria-hidden="true">
-    <header class="text-center mb-4">
-      <h2 class="text-[clamp(1.5rem,4vw,2rem)] font-bold text-primary mb-3">光遇国服红黑石日历</h2>
-    </header>
-    <div class="bg-white rounded-xl shadow-lg p-4 md:p-5 overflow-hidden">
-      <div class="flex justify-center items-center mb-4">
-        <div class="text-[clamp(1.2rem,3vw,1.4rem)] font-semibold text-gray-800" id="exportMonth">2025年11月</div>
-      </div>
-      <div class="grid grid-cols-7 gap-2 mb-2">
-        <div class="text-center py-2 font-medium text-gray-700 text-sm">周一</div>
-        <div class="text-center py-2 font-medium text-gray-700 text-sm">周二</div>
-        <div class="text-center py-2 font-medium text-gray-700 text-sm">周三</div>
-        <div class="text-center py-2 font-medium text-gray-700 text-sm">周四</div>
-        <div class="text-center py-2 font-medium text-primary text-sm">周五</div>
-        <div class="text-center py-2 font-medium text-primary text-sm">周六</div>
-        <div class="text-center py-2 font-medium text-primary text-sm">周日</div>
-      </div>
-      <div id="exportCalendarGrid" class="calendar-grid grid"></div>
-      <!-- 仓库署名：放在卡片内部底部，沿用卡片的白色底，不另起灰条 -->
-      <div class="mt-2 flex items-center gap-1.5 text-[11px] text-gray-400">
-        <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
-        <span id="exportRepoLabel"></span>
+    <div class="export-poster">
+      <!-- 顶部横版标题栏 -->
+      <header class="export-header">
+        <div class="export-header-left">
+          <span class="export-year" id="exportYear">2025年</span>
+          <span class="export-monthchip">
+            <span id="exportMonthNum">11</span>
+            <span class="export-unit">月</span>
+          </span>
+          <span id="exportMonth" hidden></span>
+        </div>
+        <div class="export-header-right">
+          <span class="export-brand">光遇国服红黑石日历</span>
+          <svg class="export-logo" viewBox="0 0 100 100" aria-hidden="true">
+<polygon points="21.05,45.68 26.13,35.52 38.83,16.22 50.51,2.00 55.59,8.10 64.73,24.35 64.73,27.90 63.21,30.44 51.52,38.57 45.43,45.17 42.89,46.70 32.22,48.22 21.56,48.22 21.05,45.68" fill="#fff"/>
+            <polygon points="37.30,79.21 47.97,56.35 48.98,49.24 51.52,44.16 64.22,34.51 67.27,32.48 68.79,32.48 74.38,39.08 78.95,48.73 72.35,59.90 69.30,68.03 54.57,91.40 51.52,98.00 48.48,97.49 37.30,79.21" fill="#fff"/>
+            <polygon points="22.06,54.83 35.78,51.78 38.83,52.29 44.41,50.25 44.92,51.27 43.90,55.84 34.76,72.60 33.24,72.60 31.71,71.08 22.06,54.83" fill="#fff"/>
+          </svg>
+        </div>
+      </header>
+
+      <div class="export-main">
+        <!-- 表头：大号粗体星期 + 粗黑分隔线 -->
+        <div class="export-weekdays">
+          <div>星期一</div>
+          <div>星期二</div>
+          <div>星期三</div>
+          <div>星期四</div>
+          <div>星期五</div>
+          <div>星期六</div>
+          <div>星期日</div>
+        </div>
+
+        <div id="exportCalendarGrid" class="calendar-grid grid export-grid"></div>
+
+        <!-- 仓库署名：卡片内部底部，沿用白色底 -->
+        <div class="export-credit">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+          <span id="exportRepoLabel"></span>
+        </div>
       </div>
     </div>
   </div>
@@ -275,6 +294,18 @@
           <h3 class="text-xl font-semibold mb-1">更新日志</h3>
           <p class="text-xs text-gray-400 mb-5">按版本倒序排列。v5.0.0 之前为原型阶段，版本号按当前编号规则补齐。</p>
           <ol class="space-y-5">
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v5.1.0</span>
+                <time class="text-xs text-gray-400">2026-12-06</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>导出图重绘为海报版式：顶部红色标题栏（年份 + 月份色块 + 品牌 + 图标），大号「星期一～星期日」表头</li>
+                <li>标题栏图标改为从原图矢量化生成的 SVG（<code class="text-xs bg-gray-100 px-1 rounded">public/assets/logo-mark.svg</code>）</li>
+                <li>去掉海报外围红色描边，导出图四周不再露出红边</li>
+                <li>导出逻辑宽度 800 → 900px，输出 1800px 宽</li>
+              </ul>
+            </li>
             <li class="border-l-2 border-primary/40 pl-4">
               <div class="flex items-baseline gap-2 flex-wrap">
                 <span class="text-sm font-bold text-primary">v5.0.6</span>

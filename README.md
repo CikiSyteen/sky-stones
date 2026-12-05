@@ -224,7 +224,7 @@ const { dataUrl } = await CalendarExport.capture(
 | 配置项 | 默认值 | 说明 |
 | --- | --- | --- |
 | `targetId` | `'screenshotTarget'` | 被截图的元素 id |
-| `width` | `800` | 逻辑宽度（px） |
+| `width` | `900` | 逻辑宽度（px），2 倍导出即 1800px 宽 |
 | `scale` | `2` | 像素倍率，2 => 输出 1600px 宽 |
 | `backgroundColor` | `'#FAFAFA'` | 图片底色，建议与容器背景一致 |
 | `vendorPath` | `'./vendor/modern-screenshot.js'` | 截图库地址，必须同源 |

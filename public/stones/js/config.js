@@ -18,9 +18,9 @@ const CN_TIMEZONE = 'Asia/Shanghai';
  */
 const EXPORT_CONFIG = {
   targetId: 'screenshotTarget', // 被截图的离屏容器 id
-  width: 800,                   // 导出图逻辑宽度（px）
-  scale: 2,                     // 像素倍率，2 => 1600px 宽
-  backgroundColor: '#FAFAFA',
+  width: 900,                   // 导出图逻辑宽度（px）
+  scale: 2,                     // 像素倍率，2 => 1800px 宽
+  backgroundColor: '#FFFFFF',
   vendorPath: './vendor/modern-screenshot.js',
   // 返回导出文件名；不配置则用默认规则
   fileName: (instance) => {
