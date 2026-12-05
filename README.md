@@ -148,16 +148,19 @@ pnpm deploy
 
 ## 开发历史
 
-项目最早是 2025 年 11 月用对话式 AI 起的原型，2026 年 5 月才建仓开源。早期迭代的会话记录：
+项目最早是 2025 年 11 月用对话式 AI 起的原型，2026 年 5 月才建仓开源。
 
-| 日期 | 阶段 | 记录 |
-| --- | --- | --- |
-| 2025-11-30 | 初稿 01 / 02 | [01](https://www.doubao.com/thread/xOSwQV4PE4TLdXcEw) · [02](https://www.doubao.com/thread/x2kxJl2qduwmr5QgB) |
-| 2025-12-06 | 初稿 03 / 04 / 05 | [03](https://www.doubao.com/thread/xVv86C7BobappFcYz) · [04](https://www.doubao.com/thread/xFDJDP6kSzqgV24P4) · [05](https://www.doubao.com/thread/xfEiWU6c5OKT9PTqM) |
-| 2026-05-02 | 原型迭代（版本号未记录） | [会话](https://www.doubao.com/thread/xotBbKpQg7HjwDWkU) |
-| 2026-05-03 | 原型迭代 | [会话](https://www.doubao.com/thread/xusDcMfIVcnPdi8cT) |
-| 2026-05-09 | 原型迭代 | [会话](https://www.doubao.com/thread/xe3ygUzb7DK5mh2RQ) |
-| 2026-05-10 | 建仓开源 · v4.0 初版 | [会话](https://www.doubao.com/thread/xLfY9vYrKfKk5gpqR) |
+| 日期 | 阶段 | 做了什么 | 原文 |
+| --- | --- | --- | --- |
+| 2025-11-30 | 初稿 01 | 首版原型：日历网格与月份切换、红黑石计算、PNG 导出与分享 | [会话](https://www.doubao.com/thread/xOSwQV4PE4TLdXcEw) |
+| 2025-11-30 | 初稿 02 | 移动端适配、滑动切月、PC/移动分流渲染；详情弹窗因关不掉被移除 | [会话](https://www.doubao.com/thread/x2kxJl2qduwmr5QgB) |
+| 2025-12-06 | 初稿 03 | 详情弹窗回归、分端导出样式、2019-06 彩蛋 | [会话](https://www.doubao.com/thread/xVv86C7BobappFcYz) |
+| 2025-12-06 | 初稿 04 | 弹窗显示与关闭修复 | [会话](https://www.doubao.com/thread/xFDJDP6kSzqgV24P4) |
+| 2025-12-06 | 初稿 05 | 代码整理，统一 PC/移动端分支 | [会话](https://www.doubao.com/thread/xfEiWU6c5OKT9PTqM) |
+| 2026-05-02 | 相邻月份修正 | 修正非当前月的红黑石信息、压缩导出留白 | [会话](https://www.doubao.com/thread/xotBbKpQg7HjwDWkU) |
+| 2026-05-03 | 细节调整 | 会话内容未留存 | [会话](https://www.doubao.com/thread/xusDcMfIVcnPdi8cT) |
+| 2026-05-09 | 通知与说明弹窗 | 浏览器通知提醒、测试水印、说明弹窗、开发者模式入口 | [会话](https://www.doubao.com/thread/xe3ygUzb7DK5mh2RQ) |
+| 2026-05-10 | 破晓季机制 · 开源 | 说明页接入黑暗腐蚀机制；GitHub 建仓，v4.0 初版 | [会话](https://www.doubao.com/thread/xLfY9vYrKfKk5gpqR) |
 
 ## 反馈与贡献
 

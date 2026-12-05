@@ -301,9 +301,10 @@ body.modal-open {
   max-width: 80vw;
   text-align: center;
 }
-.toast-success { background: #16a34a; }
-.toast-warn { background: #ca8a04; }
-.toast-error { background: #dc2626; }
+/* 配色沿用红石主题红并整体降饱和，避免刺眼 */
+.toast-success { background: #5f8172; }
+.toast-warn { background: #97794f; }
+.toast-error { background: #a56864; }
 
 /* ---------- 移动端 ---------- */
 @media (min-width: 641px) {

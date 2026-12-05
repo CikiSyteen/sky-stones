@@ -272,6 +272,18 @@
           <ol class="space-y-5">
             <li class="border-l-2 border-primary/40 pl-4">
               <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v5.0.4</span>
+                <time class="text-xs text-gray-400">2026-12-06</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>修复分享图片始终提示失败：CSP 会拦截 <code class="text-xs bg-gray-100 px-1 rounded">fetch(dataURL)</code>，改为直接把 dataURL 解析成 Blob</li>
+                <li>系统分享不可用时自动改为下载图片，而不是只弹一句提示</li>
+                <li>轻提示配色改为低饱和度，以红石红为基调</li>
+                <li>「开发历史」改写为按阶段的实际内容描述</li>
+              </ul>
+            </li>
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
                 <span class="text-sm font-bold text-primary">v5.0.3</span>
                 <time class="text-xs text-gray-400">2026-12-06</time>
               </div>
@@ -360,42 +372,72 @@
               </ul>
             </li>
           </ol>
-          <section class="pt-5 mt-1 border-t border-gray-100">
+                    <section class="pt-5 mt-1 border-t border-gray-100">
             <h4 class="text-base font-semibold mb-1">开发历史</h4>
-            <p class="text-xs text-gray-400 mb-4">项目最早是 2025 年 11 月用对话式 AI 起的原型，2026 年 5 月才建仓开源。以下保留早期迭代的会话记录（外部链接）。</p>
-            <ol class="space-y-3 text-sm">
-              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <time class="text-xs text-gray-400 tabular-nums">2025-11-30</time>
-                <span class="text-gray-700">初稿 01 / 02</span>
-                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xOSwQV4PE4TLdXcEw" target="_blank" rel="noopener noreferrer">初稿 01</a>
-                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/x2kxJl2qduwmr5QgB" target="_blank" rel="noopener noreferrer">初稿 02</a>
+            <p class="text-xs text-gray-400 mb-4">2025 年 11 月起用对话式 AI 迭代原型，2026 年 5 月建仓开源。原型阶段的浏览器通知提醒、测试版水印等功能在后续重构中已被移除。</p>
+            <ol class="space-y-4 text-sm">
+              <li>
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <time class="text-xs text-gray-400 tabular-nums">2025-11-30</time>
+                  <span class="font-medium text-gray-700">初稿 01 · 首版原型</span>
+                </div>
+                <p class="mt-1 text-gray-600 leading-relaxed">搭出日历网格与月份切换（带过渡动画），按配置计算红石/黑石的类型、大地图、具体区域与时间段；加入「回到今天」和「今日」徽章的显隐开关；用 html2canvas 把日历导出成 PNG，并接入 Web Share 做图片分享。</p>
               </li>
-              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <time class="text-xs text-gray-400 tabular-nums">2025-12-06</time>
-                <span class="text-gray-700">初稿 03 / 04 / 05</span>
-                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xVv86C7BobappFcYz" target="_blank" rel="noopener noreferrer">初稿 03</a>
-                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xFDJDP6kSzqgV24P4" target="_blank" rel="noopener noreferrer">初稿 04</a>
-                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xfEiWU6c5OKT9PTqM" target="_blank" rel="noopener noreferrer">初稿 05</a>
+              <li>
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <time class="text-xs text-gray-400 tabular-nums">2025-11-30</time>
+                  <span class="font-medium text-gray-700">初稿 02 · 移动端适配</span>
+                </div>
+                <p class="mt-1 text-gray-600 leading-relaxed">针对小屏压缩字号、内边距与按钮位置，加入左右滑动切换月份；按屏幕宽度分流 PC / 移动端渲染（移动端只显示日期与「红石/黑石」字样）。这一版曾尝试移动端详情弹窗，但因弹窗关不掉而整体移除。</p>
               </li>
-              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <time class="text-xs text-gray-400 tabular-nums">2026-05-02</time>
-                <span class="text-gray-700">原型迭代（版本号未记录）</span>
-                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xotBbKpQg7HjwDWkU" target="_blank" rel="noopener noreferrer">会话记录</a>
+              <li>
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <time class="text-xs text-gray-400 tabular-nums">2025-12-06</time>
+                  <span class="font-medium text-gray-700">初稿 03 · 功能整合与彩蛋</span>
+                </div>
+                <p class="mt-1 text-gray-600 leading-relaxed">重新加回移动端详情弹窗（含禁止背景滚动），并区分 PC / 移动端各自的导出样式；补上「隐藏今日元素」的眼睛按钮；埋入彩蛋——切到 2019 年 6 月（国服上线月）时滑出「获得成就：光之起源」。</p>
               </li>
-              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <time class="text-xs text-gray-400 tabular-nums">2026-05-03</time>
-                <span class="text-gray-700">原型迭代</span>
-                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xusDcMfIVcnPdi8cT" target="_blank" rel="noopener noreferrer">会话记录</a>
+              <li>
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <time class="text-xs text-gray-400 tabular-nums">2025-12-06</time>
+                  <span class="font-medium text-gray-700">初稿 04 · 弹窗显示与关闭修复</span>
+                </div>
+                <p class="mt-1 text-gray-600 leading-relaxed">修正模态框的显示/关闭逻辑与滚动锁定，保证点击遮罩、关闭按钮都能正常退出，不再出现关不掉的情况。</p>
               </li>
-              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <time class="text-xs text-gray-400 tabular-nums">2026-05-09</time>
-                <span class="text-gray-700">原型迭代</span>
-                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xe3ygUzb7DK5mh2RQ" target="_blank" rel="noopener noreferrer">会话记录</a>
+              <li>
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <time class="text-xs text-gray-400 tabular-nums">2025-12-06</time>
+                  <span class="font-medium text-gray-700">初稿 05 · 代码整理</span>
+                </div>
+                <p class="mt-1 text-gray-600 leading-relaxed">梳理渲染、导出、弹窗、彩蛋几块的代码结构，统一 PC 与移动端分支，去掉重复实现。</p>
               </li>
-              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <time class="text-xs text-gray-400 tabular-nums">2026-05-10</time>
-                <span class="text-gray-700">建仓开源 —— v4.0 初版</span>
-                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xLfY9vYrKfKk5gpqR" target="_blank" rel="noopener noreferrer">会话记录</a>
+              <li>
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <time class="text-xs text-gray-400 tabular-nums">2026-05-02</time>
+                  <span class="font-medium text-gray-700">相邻月份信息修正</span>
+                </div>
+                <p class="mt-1 text-gray-600 leading-relaxed">修复上/下月格子里的红黑石信息标错的问题；同时压缩移动端导出图的上下留白，让排版更紧凑。</p>
+              </li>
+              <li>
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <time class="text-xs text-gray-400 tabular-nums">2026-05-03</time>
+                  <span class="font-medium text-gray-700">细节调整</span>
+                </div>
+                <p class="mt-1 text-gray-600 leading-relaxed">该次会话内容未留存，仅保留迭代记录。</p>
+              </li>
+              <li>
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <time class="text-xs text-gray-400 tabular-nums">2026-05-09</time>
+                  <span class="font-medium text-gray-700">通知提醒与说明弹窗</span>
+                </div>
+                <p class="mt-1 text-gray-600 leading-relaxed">试做浏览器通知提醒：铃铛入口、权限申请流程、提前 5/10/15 分钟选项、localStorage 去重；加入测试版水印开关；把「使用说明 / 游戏机制」拆成大弹窗并与工具栏联动；开发者模式入口改为连点小眼睛 20 次。</p>
+              </li>
+              <li>
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <time class="text-xs text-gray-400 tabular-nums">2026-05-10</time>
+                  <span class="font-medium text-gray-700">接破晓季机制 · 建仓开源</span>
+                </div>
+                <p class="mt-1 text-gray-600 leading-relaxed">按破晓季的「黑暗腐蚀」机制重写说明页文案：红石给升华蜡烛、黑石给烛火，上下半月与跨月不降落的规则，以及各地点的到达方式。同日在 GitHub 建仓开源，即 v4.0 初版。</p>
               </li>
             </ol>
           </section>

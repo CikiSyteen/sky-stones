@@ -128,28 +128,58 @@ window.CalendarExport = {
     instance.exportedImage.onclick = () => Modal.open(overlay);
   },
 
+  /**
+   * dataURL 直接解成 Blob。
+   * 不能用 fetch(dataURL)：会被 CSP 的 connect-src 'self' 拦下，导致分享永远失败。
+   */
+  dataUrlToBlob(dataUrl) {
+    const [meta, base64] = dataUrl.split(',');
+    const mimeMatch = /data:([^;]+)/.exec(meta || '');
+    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  },
+
+  /** 不支持分享时退回下载，而不是只弹一句提示 */
+  fallbackDownload(instance) {
+    if (instance.downloadBtn && instance.downloadBtn.href) {
+      instance.downloadBtn.click();
+    }
+  },
+
   async shareImage(instance) {
     const src = instance.exportedImage.src;
-    if (!src) return;
+    if (!src || !src.startsWith('data:')) return;
 
-    if (!navigator.share || !navigator.canShare) {
-      Toast.warn('当前浏览器不支持分享，请下载图片后手动分享');
+    const year = instance.currentDate.getFullYear();
+    const month = instance.currentDate.getMonth() + 1;
+    const fileName = `${year}年${month}月光遇红黑石日历.png`;
+
+    if (!navigator.share) {
+      Toast.warn('当前浏览器不支持分享，已改为下载图片');
+      this.fallbackDownload(instance);
       return;
     }
 
     try {
-      const blob = await (await fetch(src)).blob();
-      const year = instance.currentDate.getFullYear();
-      const month = instance.currentDate.getMonth() + 1;
-      const file = new File([blob], `${year}年${month}月光遇红黑石日历.png`, { type: 'image/png' });
-      if (!navigator.canShare({ files: [file] })) {
-        Toast.warn('当前浏览器不支持分享图片，请手动下载');
+      const blob = this.dataUrlToBlob(src);
+      const file = new File([blob], fileName, { type: 'image/png' });
+
+      if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
+        Toast.warn('当前浏览器不支持分享图片，已改为下载');
+        this.fallbackDownload(instance);
         return;
       }
+
       await navigator.share({ title: '光遇红黑石日历', text: `${year}年${month}月光遇红黑石日历`, files: [file] });
     } catch (error) {
+      // 用户主动取消不算失败
       if (error && error.name === 'AbortError') return;
-      Toast.error('分享失败，请下载图片后手动分享');
+      console.error('分享失败:', error);
+      Toast.error('系统分享不可用，已改为下载图片');
+      this.fallbackDownload(instance);
     }
   },
 };
