@@ -46,8 +46,10 @@ window.CalendarRenderer = {
       this.createPcDayContent(dayEl, day, date, hasRed, hasBlack, dayOfWeek, instance);
     }
 
-    // 今日标记
+    // 今日标记：桌面端显示「今日」角标，移动端改用描边（角标会压住日期数字）
     if (instance.showTodayElements && isToday) {
+      dayEl.classList.add('is-today');
+      dayEl.setAttribute('aria-current', 'date');
       const todayBadge = document.createElement('div');
       todayBadge.className = 'today-badge';
       todayBadge.textContent = '今日';

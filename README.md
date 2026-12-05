@@ -146,6 +146,19 @@ pnpm deploy
 - 页面不发起任何第三方请求；时间校准走同源 `/cdn-cgi/trace`
 - 已知取舍：若 Cloudflare 区域开启了 Web Analytics（RUM），边缘会向 HTML 注入 `static.cloudflareinsights.com` 脚本与一段内联初始化脚本，二者会被上面的 CSP 拦下，控制台会留下两条报错。本站选择保留严格 CSP（即该页面不计入 RUM 统计）。若需要统计，在 `src/worker/index.js` 的 `script-src` 里加上 `https://static.cloudflareinsights.com` 并放开对应内联脚本即可。
 
+## 开发历史
+
+项目最早是 2025 年 11 月用对话式 AI 起的原型，2026 年 5 月才建仓开源。早期迭代的会话记录：
+
+| 日期 | 阶段 | 记录 |
+| --- | --- | --- |
+| 2025-11-30 | 初稿 01 / 02 | [01](https://www.doubao.com/thread/xOSwQV4PE4TLdXcEw) · [02](https://www.doubao.com/thread/x2kxJl2qduwmr5QgB) |
+| 2025-12-06 | 初稿 03 / 04 / 05 | [03](https://www.doubao.com/thread/xVv86C7BobappFcYz) · [04](https://www.doubao.com/thread/xFDJDP6kSzqgV24P4) · [05](https://www.doubao.com/thread/xfEiWU6c5OKT9PTqM) |
+| 2026-05-02 | 原型迭代（版本号未记录） | [会话](https://www.doubao.com/thread/xotBbKpQg7HjwDWkU) |
+| 2026-05-03 | 原型迭代 | [会话](https://www.doubao.com/thread/xusDcMfIVcnPdi8cT) |
+| 2026-05-09 | 原型迭代 | [会话](https://www.doubao.com/thread/xe3ygUzb7DK5mh2RQ) |
+| 2026-05-10 | 建仓开源 · v4.0 初版 | [会话](https://www.doubao.com/thread/xLfY9vYrKfKk5gpqR) |
+
 ## 反馈与贡献
 
 - Bug / 建议：[GitHub Issues](https://github.com/CikiSyteen/sky-stones/issues)

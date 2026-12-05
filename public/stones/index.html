@@ -268,8 +268,19 @@
       <div id="content-changelog" class="tab-content space-y-6 hidden" role="tabpanel" aria-labelledby="tab-changelog">
         <section>
           <h3 class="text-xl font-semibold mb-1">更新日志</h3>
-          <p class="text-xs text-gray-400 mb-5">v4.x 及更早的记录根据原仓库提交历史整理。</p>
+          <p class="text-xs text-gray-400 mb-5">v4.x 及更早的记录根据原仓库提交历史整理；更早的原型迭代见下方「开发历史」。</p>
           <ol class="space-y-5">
+            <li class="border-l-2 border-primary/40 pl-4">
+              <div class="flex items-baseline gap-2 flex-wrap">
+                <span class="text-sm font-bold text-primary">v5.0.3</span>
+                <time class="text-xs text-gray-400">2026-12-06</time>
+              </div>
+              <ul class="mt-1.5 text-sm text-gray-600 space-y-1 list-disc list-inside">
+                <li>修复移动端带红石/黑石标签的格子与普通格子日期不在同一水平线的问题（标签改为贴底绝对定位）</li>
+                <li>修复移动端「今日」角标压住日期数字的问题，改用描边表示今天</li>
+                <li>「更新日志」新增「开发历史」，保留 2025-11 起早期原型迭代的会话记录</li>
+              </ul>
+            </li>
             <li class="border-l-2 border-primary/40 pl-4">
               <div class="flex items-baseline gap-2 flex-wrap">
                 <span class="text-sm font-bold text-primary">v5.0.2</span>
@@ -349,6 +360,45 @@
               </ul>
             </li>
           </ol>
+          <section class="pt-5 mt-1 border-t border-gray-100">
+            <h4 class="text-base font-semibold mb-1">开发历史</h4>
+            <p class="text-xs text-gray-400 mb-4">项目最早是 2025 年 11 月用对话式 AI 起的原型，2026 年 5 月才建仓开源。以下保留早期迭代的会话记录（外部链接）。</p>
+            <ol class="space-y-3 text-sm">
+              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <time class="text-xs text-gray-400 tabular-nums">2025-11-30</time>
+                <span class="text-gray-700">初稿 01 / 02</span>
+                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xOSwQV4PE4TLdXcEw" target="_blank" rel="noopener noreferrer">初稿 01</a>
+                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/x2kxJl2qduwmr5QgB" target="_blank" rel="noopener noreferrer">初稿 02</a>
+              </li>
+              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <time class="text-xs text-gray-400 tabular-nums">2025-12-06</time>
+                <span class="text-gray-700">初稿 03 / 04 / 05</span>
+                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xVv86C7BobappFcYz" target="_blank" rel="noopener noreferrer">初稿 03</a>
+                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xFDJDP6kSzqgV24P4" target="_blank" rel="noopener noreferrer">初稿 04</a>
+                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xfEiWU6c5OKT9PTqM" target="_blank" rel="noopener noreferrer">初稿 05</a>
+              </li>
+              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <time class="text-xs text-gray-400 tabular-nums">2026-05-02</time>
+                <span class="text-gray-700">原型迭代（版本号未记录）</span>
+                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xotBbKpQg7HjwDWkU" target="_blank" rel="noopener noreferrer">会话记录</a>
+              </li>
+              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <time class="text-xs text-gray-400 tabular-nums">2026-05-03</time>
+                <span class="text-gray-700">原型迭代</span>
+                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xusDcMfIVcnPdi8cT" target="_blank" rel="noopener noreferrer">会话记录</a>
+              </li>
+              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <time class="text-xs text-gray-400 tabular-nums">2026-05-09</time>
+                <span class="text-gray-700">原型迭代</span>
+                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xe3ygUzb7DK5mh2RQ" target="_blank" rel="noopener noreferrer">会话记录</a>
+              </li>
+              <li class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <time class="text-xs text-gray-400 tabular-nums">2026-05-10</time>
+                <span class="text-gray-700">建仓开源 —— v4.0 初版</span>
+                <a class="text-xs text-blue-600 hover:underline" href="https://www.doubao.com/thread/xLfY9vYrKfKk5gpqR" target="_blank" rel="noopener noreferrer">会话记录</a>
+              </li>
+            </ol>
+          </section>
         </section>
       </div>
     </div>
