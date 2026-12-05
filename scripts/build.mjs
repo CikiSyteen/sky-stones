@@ -40,6 +40,16 @@ async function main() {
   log('复制 public/ -> dist/');
   await cp(pub, dist, { recursive: true });
 
+  // 把版本号注入前端与 Service Worker，保证两者永远一致
+  const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+  log(`注入版本号 v${pkg.version}`);
+  for (const file of await walk(dist)) {
+    if (!/\.(js|json|html|webmanifest|css)$/.test(file)) continue;
+    const text = await readFile(file, 'utf8');
+    if (!text.includes('__BUILD_VERSION__')) continue;
+    await writeFile(file, text.split('__BUILD_VERSION__').join(pkg.version), 'utf8');
+  }
+
   log('编译 Tailwind 样式');
   try {
     execFileSync(process.execPath, [

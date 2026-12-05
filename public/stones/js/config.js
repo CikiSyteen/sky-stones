@@ -1,5 +1,6 @@
 // 红黑石日历 ── 数据与站点配置
-const APP_VERSION = 'v5.0.0';
+// 构建时注入 package.json 的版本号，避免前端版本与 SW 缓存版本各写一份
+const APP_VERSION = 'v__BUILD_VERSION__';
 
 const SITE = {
   name: '光遇国服红黑石日历',

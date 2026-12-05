@@ -372,32 +372,6 @@ body.modal-open {
   }
 }
 
-/* ---------- 导出用离屏画布 ---------- */
-.export-canvas {
-  position: fixed;
-  top: -9999px;
-  left: -9999px;
-  width: 800px;
-  background: #fafafa;
-  padding: 20px;
-  border-radius: 12px;
-  box-sizing: border-box;
-}
-.export-canvas .export-cell {
-  border-radius: 8px;
-  padding: 8px;
-  text-align: center;
-  min-height: 110px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.export-canvas .export-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-}
-
 /* ---------- 尊重减少动效偏好 ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,

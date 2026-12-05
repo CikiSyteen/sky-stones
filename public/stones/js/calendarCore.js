@@ -29,6 +29,8 @@ class SkyStoneCalendar {
     this.modalStoneType = document.getElementById('modalStoneType');
     this.modalArea = document.getElementById('modalArea');
     this.modalTimeSlots = document.getElementById('modalTimeSlots');
+    // 导出用的离屏 PC 样式日历容器
+    this.screenshotTarget = document.getElementById('screenshotTarget');
     this.achievementEgg = document.getElementById('achievementEgg');
     this.eggTriggered = false;
     this.showTodayElements = true;

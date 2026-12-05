@@ -4,7 +4,7 @@
  *  - 静态资源      -> 先给缓存，同时后台更新（stale-while-revalidate）
  *  - /cdn-cgi/*    -> 不拦截（时间校准需要实时值）
  */
-const VERSION = 'v5.0.0';
+const VERSION = 'v__BUILD_VERSION__';
 const CACHE_NAME = `sky-stones-${VERSION}`;
 
 const scope = self.registration.scope;

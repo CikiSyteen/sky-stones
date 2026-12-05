@@ -1,4 +1,5 @@
-// 图片导出：本地懒加载 modern-screenshot，离屏克隆整月日历后渲染为 PNG
+// 图片导出：直接截取页面里那套 PC 样式日历（#screenshotTarget），
+// 保证导出图与网页 PC 视图完全一致（同 DOM、同样式、同格子间距与文字样式）。
 window.CalendarExport = {
   libPromise: null,
 
@@ -17,104 +18,61 @@ window.CalendarExport = {
     return this.libPromise;
   },
 
-  buildExportMarkup(instance) {
-    const year = instance.currentDate.getFullYear();
-    const month = instance.currentDate.getMonth();
-    const monthName = `${year}年${month + 1}月`;
-
-    const title = `<div style="text-align:center;margin-bottom:20px">
-      <div style="font-size:28px;font-weight:bold;color:#D05D5A;margin:0 0 8px 0">光遇国服红黑石日历</div>
-      <div style="font-size:20px;font-weight:600;color:#333">${monthName}</div>
-    </div>`;
-
-    const weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-    const weekRow = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px">
-      ${weekdays.map((name) => `<div style="text-align:center;padding:6px 0;font-weight:500;${['周五', '周六', '周日'].includes(name) ? 'color:#D05D5A' : 'color:#4B5563'}">${name}</div>`).join('')}
-    </div>`;
-
-    const cell = (day, kind, details) => {
-      const bg = kind === 'red'
-        ? 'background:#D05D5A;color:#fff'
-        : kind === 'black'
-          ? 'background:#6B6B6B;color:#fff'
-          : kind === 'muted'
-            ? 'background:#F3F4F6;color:#9CA3AF'
-            : 'background:#fff;border:1px solid #E5E7EB;color:#1F2937';
-      const tag = kind === 'red' || kind === 'black'
-        ? `<span style="font-size:11px;background:rgba(255,255,255,.25);padding:2px 6px;border-radius:12px">${kind === 'red' ? '红石' : '黑石'}</span>`
-        : '';
-      return `<div class="export-cell" style="${bg}">
-        <div style="font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap">
-          <span>${day}</span>${tag}
-        </div>
-        ${details}
-      </div>`;
-    };
-
-    const detailsFor = (date, labels) => {
-      const map = instance.getMap(labels.day);
-      const area = instance.getArea(map, date.getDay());
-      const slots = instance.getTimeSlots(date);
-      return `<div style="font-size:12px;margin-top:6px;line-height:1.4">${map}·${area}<br>${slots.join('<br>')}</div>`;
-    };
-
-    const firstDay = new Date(year, month, 1).getDay();
-    const firstDayAdjusted = firstDay === 0 ? 6 : firstDay - 1;
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const daysInPrevMonth = new Date(year, month, 0).getDate();
-
-    let cells = '';
-
-    for (let i = 0; i < firstDayAdjusted; i++) {
-      const day = daysInPrevMonth - firstDayAdjusted + i + 1;
-      const date = new Date(year, month - 1, day);
-      const hasStone = instance.hasRedStone(date) || instance.hasBlackStone(date);
-      cells += cell(day, 'muted', hasStone ? detailsFor(date, { day }) : '');
-    }
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      const date = new Date(year, month, d);
-      const hasRed = instance.hasRedStone(date);
-      const hasBlack = instance.hasBlackStone(date);
-      const kind = hasRed ? 'red' : hasBlack ? 'black' : 'plain';
-      cells += cell(d, kind, hasRed || hasBlack ? detailsFor(date, { day: d }) : '');
-    }
-
-    const nextMonthDays = 42 - (firstDayAdjusted + daysInMonth);
-    for (let i = 1; i <= nextMonthDays; i++) {
-      const date = new Date(year, month + 1, i);
-      const hasStone = instance.hasRedStone(date) || instance.hasBlackStone(date);
-      cells += cell(i, 'muted', hasStone ? detailsFor(date, { day: i }) : '');
-    }
-
-    return title + weekRow + `<div class="export-grid">${cells}</div>`;
+  /**
+   * 临时显示离屏日历供截图。
+   * 必须留在文档原点 (0,0)：截图库按视口坐标裁剪，放到 -10000px 会截出空白。
+   * z-index:-1 让它被 body 背景盖住，用户看不到闪烁。
+   */
+  showOffscreen(target) {
+    target.style.cssText = [
+      'display:block',
+      'position:absolute',
+      'top:0',
+      'left:0',
+      'width:800px',
+      'max-width:800px',
+      'margin:0',
+      'padding:0',
+      'z-index:-1',
+      'background:#FAFAFA',
+    ].join(';');
   },
 
   async exportAsImage(instance) {
     if (instance.mobileDetailModal) Modal.close(instance.mobileDetailModal);
 
-    const originalHtml = instance.exportBtn.innerHTML;
-    instance.exportBtn.disabled = true;
-    instance.exportBtn.setAttribute('aria-busy', 'true');
+    const button = instance.exportBtn;
+    const originalHtml = button.innerHTML;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
 
-    let cloneContainer = null;
+    const target = instance.screenshotTarget;
+    if (!target) {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      button.innerHTML = originalHtml;
+      Toast.error('导出失败：找不到导出容器');
+      return;
+    }
+    const previousStyle = target.getAttribute('style');
+
     try {
       const lib = await this.loadLib();
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-      cloneContainer = document.createElement('div');
-      cloneContainer.className = 'export-canvas';
-      cloneContainer.setAttribute('aria-hidden', 'true');
-      cloneContainer.innerHTML = this.buildExportMarkup(instance);
-      document.body.appendChild(cloneContainer);
+      // 先按当前月份重渲染（PC 样式），再显示出来测量高度
+      instance.renderExportCalendar();
+      this.showOffscreen(target);
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 80)));
 
-      // 等一帧确保布局完成
-      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 60)));
+      const width = 800;
+      // scrollHeight 更大时说明有内容溢出，按较大的算，避免底部被裁掉
+      const rect = target.getBoundingClientRect();
+      const height = Math.ceil(Math.max(rect.height, target.scrollHeight));
 
-      const height = cloneContainer.offsetHeight;
-      const dataUrl = await lib.domToPng(cloneContainer, {
+      const dataUrl = await lib.domToPng(target, {
         scale: 2,
-        width: 800,
+        width,
         height,
         backgroundColor: '#FAFAFA',
       });
@@ -132,10 +90,12 @@ window.CalendarExport = {
       console.error(error);
       Toast.error('导出失败，请稍后重试');
     } finally {
-      if (cloneContainer) cloneContainer.remove();
-      instance.exportBtn.disabled = false;
-      instance.exportBtn.removeAttribute('aria-busy');
-      instance.exportBtn.innerHTML = originalHtml;
+      if (previousStyle === null) target.removeAttribute('style');
+      else target.setAttribute('style', previousStyle);
+
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      button.innerHTML = originalHtml;
     }
   },
 
